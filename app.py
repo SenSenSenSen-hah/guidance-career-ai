@@ -218,24 +218,40 @@ def get_agent():
     try:
         genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
         
-        # 1. Ask Google AI Studio directly which models this key can use
+        # 1. Ask Google AI Studio directly and exclude non-text modality models
+        excluded_keywords = (
+            "-tts",
+            "-image",
+            "-audio",
+            "-live",
+            "-robotics",
+            "computer-use",
+            "deep-research",
+            "embedding",
+            "imagen",
+            "veo",
+            "genie",
+        )
+        
         all_models = list(genai.list_models())
         valid_models = [
             m.name for m in all_models 
-            if 'generateContent' in m.supported_generation_methods
+            if "generateContent" in m.supported_generation_methods
+            and not any(kw in m.name.lower() for kw in excluded_keywords)
         ]
         
         if not valid_models:
-            st.error("API Key connects, but no models supporting 'generateContent' were returned.")
+            st.error("API Key connects, but no text-capable 'generateContent' models were returned.")
             return None
 
-        # 2. Prefer flash/pro models from the active list returned by Google
+        # 2. Prefer active flash/agentic models from the list returned by Google
         chosen_model = None
         preference_order = [
-            'models/gemini-2.0-flash',
-            'models/gemini-1.5-flash',
-            'models/gemini-1.5-pro',
-            'models/gemini-1.5-flash-latest'
+            "models/gemini-4-hydrogen",
+            "models/gemini-3.8-flash",
+            "models/gemini-3.5-flash-lite",
+            "models/gemini-2.5-flash-lite",
+            "models/gemini-2.5-flash",
         ]
         
         for pref in preference_order:
