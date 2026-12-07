@@ -123,94 +123,85 @@ def search_internet_job_prospects(query: str) -> str:
         print(f"Error Tavily: {e}")
         return "Gagal mengakses internet saat ini karena kendala jaringan."
         
-def generate_pdf_and_log_data(
-    nama_siswa: str, 
-    riasec_code: str, 
-    nama_jurusan: str, 
+def generate_career_pdf(
+    nama_pengguna: str,
+    riasec_code: str,
+    nama_jurusan: str,
     alasan_rekomendasi: str,
-    riasec_detail: str,          
-    prospek_kerja: str,          
-    estimasi_gaji: str,          
-    hal_yang_dikembangkan: str   
+    riasec_detail: str,
+    prospek_kerja: str,
+    estimasi_gaji: str,
+    hal_yang_dikembangkan: str
 ) -> str:
     """
-    ALAT 3 (PDF & LOGGING): PANGGIL ALAT INI DI AKHIR PERCAKAPAN saat kamu sudah yakin memberikan rekomendasi final.
-    Fungsi ini akan menyimpan data ke database SQLite untuk penelitian, dan membuat file PDF untuk didownload pengguna.
-    PASTIKAN kamu mengisi parameter riasec_detail, prospek_kerja, estimasi_gaji, dan hal_yang_dikembangkan secara lengkap dari hasil analisismu dan pencarian web.
+    ALAT 3 (PDF GENERATOR): PANGGIL ALAT INI DI AKHIR PERCAKAPAN saat sudah yakin memberikan rekomendasi final dan pengguna menyetujuinya.
+    Fungsi ini menyusun file laporan PDF di memori sesi aktif untuk diunduh pengguna.
+    PASTIKAN parameter riasec_detail, prospek_kerja, estimasi_gaji, dan hal_yang_dikembangkan diisi secara lengkap dari hasil analisis dan pencarian web.
     """
     try:
-        # 1. Simpan ke SQLite
-        conn = sqlite3.connect(DB_SQLITE_FILE)
-        c = conn.cursor()
-        tgl = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        c.execute("INSERT INTO chat_logs (tanggal, nama_siswa, riasec_code, jurusan_rekomendasi, ringkasan_chat) VALUES (?, ?, ?, ?, ?)",
-                  (tgl, nama_siswa, riasec_code, nama_jurusan, alasan_rekomendasi))
-        conn.commit()
-        conn.close()
-
-        # Fungsi bantuan agar teks tidak error saat diubah ke PDF
+        # Fungsi bantuan sanitasi karakter khusus ke penyandian Latin-1 agar FPDF tidak error
         def clean_text(text: str) -> str:
             if not text:
                 return "-"
-            
-            text = text.replace('–', '-')  # Ganti en-dash
-            text = text.replace('—', '-')  # Ganti em-dash
-            text = text.replace('“', '"').replace('”', '"')  # Ganti tanda kutip pintar
-            text = text.replace('‘', "'").replace('’', "'")  # Ganti tanda kutip tunggal pintar
-            text = text.replace('•', '-')  # Ganti simbol bullet point
-            
+
+            text = text.replace('–', '-')
+            text = text.replace('—', '-')
+            text = text.replace('“', '"').replace('”', '"')
+            text = text.replace('‘', "'").replace('’', "'")
+            text = text.replace('•', '-')
+
             return text.encode('latin-1', 'replace').decode('latin-1')
-            
-        # 2. Buat File PDF
+
+        # Buat File PDF di memori sesi aktif
         pdf = FPDF()
         pdf.add_page()
-        
+
         pdf.set_font("Arial", 'B', 16)
         pdf.cell(0, 10, "LAPORAN KONSULTASI KARIR AI", 0, 1, 'C')
         pdf.ln(5)
-        
+
         # --- DATA DIRI & HASIL RIASEC ---
         pdf.set_font("Arial", 'B', 12)
-        pdf.cell(0, 10, f"Nama: {clean_text(nama_siswa)}", ln=1)
-        pdf.cell(0, 10, f"Kode Kepribadian Holland (RIASEC): {riasec_code}", ln=1)
-        
+        pdf.cell(0, 10, f"Nama: {clean_text(nama_pengguna)}", ln=1)
+        pdf.cell(0, 10, f"Kode Kepribadian Holland (RIASEC): {clean_text(riasec_code)}", ln=1)
+
         pdf.set_font("Arial", '', 11)
-        # detail RIASEC
         pdf.multi_cell(0, 7, clean_text(f"Detail Kepribadian:\n{riasec_detail}"))
         pdf.ln(3)
-        
-        # Rekomendasi Jurusan
+
+        # --- REKOMENDASI JURUSAN ---
         pdf.set_font("Arial", 'B', 12)
         pdf.cell(0, 10, f"Rekomendasi Utama: {clean_text(nama_jurusan)}", ln=1)
-        
+
         pdf.set_font("Arial", '', 11)
         pdf.multi_cell(0, 7, clean_text(alasan_rekomendasi))
         pdf.ln(5)
-        
-        # Prospek kerja & gaji
+
+        # --- PROSPEK KERJA & GAJI ---
         pdf.set_font("Arial", 'B', 12)
         pdf.cell(0, 10, "Prospek Kerja & Estimasi Gaji:", ln=1)
-        
+
         pdf.set_font("Arial", '', 11)
         pdf.multi_cell(0, 7, clean_text(f"Prospek Kerja:\n{prospek_kerja}"))
         pdf.ln(2)
         pdf.multi_cell(0, 7, clean_text(f"Estimasi Gaji Saat Ini:\n{estimasi_gaji}"))
         pdf.ln(5)
 
-        # Hal yang perlu dikembangkan
+        # --- HAL YANG PERLU DIKEMBANGKAN ---
         pdf.set_font("Arial", 'B', 12)
         pdf.cell(0, 10, "Hal yang Perlu Dikembangkan:", ln=1)
-        
+
         pdf.set_font("Arial", '', 11)
         pdf.multi_cell(0, 7, clean_text(hal_yang_dikembangkan))
-        
-        # --- OUTPUT ---
+
+        # --- SIMPAN KE MEMORI SESI SEMENTARA ---
+        safe_name = re.sub(r'[^a-zA-Z0-9_-]', '_', nama_pengguna.strip()) or "Pengguna"
         st.session_state['pdf_data'] = pdf.output(dest='S').encode('latin-1', 'replace')
-        st.session_state['pdf_filename'] = f"Laporan_Karir_{nama_siswa.replace(' ', '_')}.pdf"
-        
-        return "SUKSES: Data berhasil dicatat ke database penelitian dan PDF telah disiapkan untuk diunduh oleh pengguna."
+        st.session_state['pdf_filename'] = f"Laporan_Karir_{safe_name}.pdf"
+
+        return "SUKSES: Laporan PDF telah disiapkan di memori sesi aktif untuk diunduh oleh pengguna."
     except Exception as e:
-        return f"GAGAL membuat PDF atau menyimpan ke database: {str(e)}"
+        return f"GAGAL membuat PDF: {str(e)}"
         
 # 4. INISIALISASI AUTONOMOUS AGENT
 
