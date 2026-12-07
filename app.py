@@ -3,9 +3,6 @@ import google.generativeai as genai
 import json
 import re
 import os
-import sqlite3
-import base64
-from datetime import datetime
 from fpdf import FPDF
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -17,7 +14,6 @@ st.set_page_config(
     initial_sidebar_state="expanded", 
     layout="wide"
 )
-st.sidebar.success("SIDEBAR")
 
 st.markdown("""
     <style>
@@ -238,11 +234,11 @@ def get_agent():
         # 2. Prefer active flash/agentic models from the list returned by Google
         chosen_model = None
         preference_order = [
-            "models/gemini-4-hydrogen",
-            "models/gemini-3.8-flash",
-            "models/gemini-3.5-flash-lite",
-            "models/gemini-2.5-flash-lite",
             "models/gemini-2.5-flash",
+            "models/gemini-2.5-flash-lite",
+            "models/gemini-3.5-flash-lite",
+            "models/gemini-3.8-flash",
+            "models/gemini-4-hydrogen",
         ]
         
         for pref in preference_order:
@@ -374,23 +370,3 @@ if 'pdf_data' in st.session_state:
         file_name=st.session_state['pdf_filename'],
         mime="application/pdf"
     )
-    
-with st.sidebar:
-    st.markdown("### ⚙️ Admin & Riset")
-    
-    # password
-    kunci_admin = st.text_input("Masukkan Sandi Peneliti:", type="password")
-    
-    if kunci_admin == st.secrets["ADMIN_PASSWORD"]:
-        
-        if st.checkbox("Buka Panel Peneliti"):
-            st.write("Panel ini digunakan untuk melihat data eksperimen.")
-            if os.path.exists(DB_SQLITE_FILE):
-                conn = sqlite3.connect(DB_SQLITE_FILE)
-                import pandas as pd
-                df = pd.read_sql_query("SELECT * FROM chat_logs", conn)
-                st.dataframe(df)
-                conn.close()
-                
-    elif kunci_admin != "":
-        st.error("Akses ditolak. Sandi tidak valid.")
