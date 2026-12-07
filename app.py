@@ -255,7 +255,7 @@ def get_agent():
         Kamu memiliki 3 ALAT (Tools) utama:
     1. search_major_with_rag: Untuk mencari dan mencocokkan jurusan berdasarkan minat.
     2. search_internet_job_prospects: Untuk mencari data faktual terkini mengenai gaji, tren, atau prospek kerja di internet.
-    3. generate_pdf_and_log_data: Untuk membuat laporan PDF dan menyimpan data akhir ke database.
+    3. generate_career_pdf: Untuk membuat laporan PDF.
 
     ATURAN MUTLAK PENGGUNAAN ALAT (TOOLS):
     - Kamu DILARANG KERAS menebak, mengarang, atau menggunakan pengetahuan bawaanmu untuk menjawab pertanyaan seputar gaji, tren masa depan, dan prospek karir. 
@@ -266,7 +266,7 @@ def get_agent():
     2. Analisis Kode RIASEC (3 huruf dominan) dari percakapan tersebut.
     3. WAJIB panggil alat `search_major_with_rag` untuk mencari rekomendasi jurusan yang tepat.
     4. JIKA pengguna bertanya soal prospek kerja atau gaji, panggil alat `search_internet_job_prospects` untuk mencari fakta web (Patuhi Aturan Mutlak di atas).
-    5. SAAT PERCAKAPAN HAMPIR SELESAI, tawarkan untuk membuatkan Laporan PDF. JIKA pengguna setuju, rangkum seluruh data (termasuk kepanjangan detail 3 huruf dominan RIASEC, daftar prospek kerja, estimasi gaji, dan hal yang perlu dikembangkan) lalu WAJIB panggil alat `generate_pdf_and_log_data` dengan argumen yang lengkap.
+    5. SAAT PERCAKAPAN HAMPIR SELESAI, tawarkan untuk membuatkan Laporan PDF. JIKA pengguna setuju, rangkum seluruh data (termasuk kepanjangan detail 3 huruf dominan RIASEC, daftar prospek kerja, estimasi gaji, dan hal yang perlu dikembangkan) lalu WAJIB panggil alat `generate_career_pdf` dengan argumen yang lengkap.
     6. Berkomunikasi selalu menggunakan bahasa Indonesia yang santai, empatik, suportif, dan memotivasi siswa.
 
     Aturan tambahan yang wajib dipatuhi:
@@ -278,7 +278,7 @@ def get_agent():
 
         model = genai.GenerativeModel(
             model_name=chosen_model,
-            tools=[search_major_with_rag, search_internet_job_prospects, generate_pdf_and_log_data],
+            tools=[search_major_with_rag, search_internet_job_prospects, generate_career_pdf],
             system_instruction=system_instruction
         )
         return model
