@@ -9,6 +9,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from tavily import TavilyClient
 
 #1. KONFIGURASI SISTEM
+
 st.set_page_config(
     page_title="Autonomous Career Agent (RAG)", 
     initial_sidebar_state="expanded", 
@@ -28,7 +29,9 @@ DB_JSON_FILE = 'agent_knowledge_base.json'
 # 2. DATABASE & RAG
 
 def init_databases():
+    
     # A. JSON Knowledge Base (Untuk RAG)
+    
     if not os.path.exists(DB_JSON_FILE):
         st.error(f"⚠️ '{DB_JSON_FILE}' not found, please contact the administrator.")
         st.stop()
@@ -49,19 +52,23 @@ def search_major_with_rag(riasec_code: str, student_story: str) -> str:
             db = json.load(f)
             
         # Filter 1: Cek irisan huruf RIASEC
+        
         filtered_db = []
         user_set = set(riasec_code.upper())
         for item in db:
+            
             # Ambil nilai kode RIASEC (Kompatibel untuk 'kode_riasec' maupun 'riasec')
+            
             kode_item = item.get('kode_riasec') or item.get('riasec') or ''
             
             if len(user_set.intersection(set(kode_item.upper()))) >= 1:
                 filtered_db.append(item)
                 
         if not filtered_db:
-            filtered_db = db # Fallback jika tidak ada yang cocok sama sekali
+            filtered_db = db
             
         # Filter 2: RAG (Semantic Search menggunakan TF-IDF & Cosine Similarity)
+        
         corpus = [item.get('deskripsi', '') for item in filtered_db]
         corpus.append(student_story) 
         
@@ -72,11 +79,12 @@ def search_major_with_rag(riasec_code: str, student_story: str) -> str:
         ranked_indices = cosine_sim.argsort()[::-1]
         
         hasil = ["HASIL PENCARIAN DATABASE (Diurutkan dari paling relevan):"]
-        for idx in ranked_indices[:3]: # Ambil Top 3
+        for idx in ranked_indices[:3]:
             item = filtered_db[idx]
             skor = round(cosine_sim[idx] * 100, 1)
             
             # Ambil nama jurusan dan kode riasec
+            
             nama_jurusan = item.get('nama_jurusan') or item.get('jurusan') or 'Nama Tidak Diketahui'
             kode_jurusan = item.get('kode_riasec') or item.get('riasec') or '---'
             deskripsi = item.get('deskripsi', '')
@@ -135,7 +143,6 @@ def generate_career_pdf(
     PASTIKAN parameter riasec_detail, prospek_kerja, estimasi_gaji, dan hal_yang_dikembangkan diisi secara lengkap dari hasil analisis dan pencarian web.
     """
     try:
-        # Fungsi bantuan sanitasi karakter khusus ke penyandian Latin-1 agar FPDF tidak error
         def clean_text(text: str) -> str:
             if not text:
                 return "-"
