@@ -33,7 +33,7 @@ def init_databases():
     # A. JSON Knowledge Base (Untuk RAG)
     
     if not os.path.exists(DB_JSON_FILE):
-        st.error(f"⚠️ '{DB_JSON_FILE}' not found, please contact the administrator.")
+        st.error(f"'{DB_JSON_FILE}' not found, please contact the administrator.")
         st.stop()
 
 init_databases()
@@ -318,15 +318,15 @@ MAX_CHARS = 2000
 
 if user_input:
     if user_input.strip() == "":
-        st.warning("⚠️ Pesan tidak boleh kosong atau hanya berisi karakter spasi.")
+        st.warning("Pesan tidak boleh kosong atau hanya berisi karakter spasi.")
         st.stop()
         
     if len(user_input) > MAX_CHARS:
-        st.warning(f"⚠️ Pesan terlalu panjang! Batas maksimal adalah {MAX_CHARS} karakter. Pesan Anda berisi {len(user_input)} karakter. Tolong ringkas pertanyaan Anda.")
+        st.warning(f"Pesan terlalu panjang! Batas maksimal adalah {MAX_CHARS} karakter. Pesan Anda berisi {len(user_input)} karakter. Tolong ringkas pertanyaan Anda.")
         st.stop()
 
     if re.search(r'(.+)\1{4,}', user_input):
-        st.warning("⚠️ Sistem mendeteksi pola ketikan acak/berulang. Mohon gunakan bahasa yang jelas.")
+        st.warning("Sistem mendeteksi pola ketikan acak/berulang. Mohon gunakan bahasa yang jelas.")
         st.stop()
         
     with st.chat_message("human"):
@@ -334,7 +334,7 @@ if user_input:
     st.session_state.messages.append({"role": "human", "parts": [user_input]})
     
     with st.chat_message("ai"):
-        with st.spinner("🤖 Agen sedang berpikir, menganalisis, dan memanggil alat jika diperlukan..."):
+        with st.spinner("Agen sedang berpikir, menganalisis, dan memanggil alat jika diperlukan..."):
             try:
                 # Rekam panjang history sebelum dikirim
                 old_history_len = len(st.session_state.chat_session.history)
@@ -352,11 +352,11 @@ if user_input:
                         if hasattr(part, 'function_call') and part.function_call:
                             fn_name = part.function_call.name
                             args = dict(part.function_call.args)
-                            tools_used.append(f"🔧 <b>Agent Action:</b> Memanggil <code>{fn_name}</code> dengan argumen {args}")
+                            tools_used.append(f"<b>Agent Action:</b> Memanggil <code>{fn_name}</code> dengan argumen {args}")
                 
                 # Menampilkan proses berpikir AI 
                 if tools_used:
-                    with st.expander("🧠 Lihat Proses Berpikir AI (Chain-of-Thought)"):
+                    with st.expander("Lihat Proses Berpikir AI"):
                         for t in tools_used:
                             st.markdown(f'<div class="xai-box">{t}</div>', unsafe_allow_html=True)
                 
@@ -370,9 +370,9 @@ if user_input:
 #tombol download PDF
 if 'pdf_data' in st.session_state:
     st.markdown("---")
-    st.success("📄 Agen telah membuat laporan PDF Anda!")
+    st.success("Agen telah membuat laporan PDF Anda!")
     st.download_button(
-        label="📥 Download Laporan Karir (PDF)",
+        label="Download Laporan Karir (PDF)",
         data=st.session_state['pdf_data'],
         file_name=st.session_state['pdf_filename'],
         mime="application/pdf"
