@@ -306,6 +306,7 @@ def get_agent():
     2. Jika dokumen (RAG) menampilkan beberapa jurusan, sebutkan semua jurusan tersebut kepada pengguna dan jelaskan perbedaan fokusnya agar pengguna bisa memilih.
     3. Jika alat pencarian RAG mengembalikan lebih dari satu jurusan (misal: Sosiologi dan Antropologi), Anda wajib menyebutkan semuanya dan menjelaskan perbedaan fokusnya kepada siswa.
     4. Jika pengguna mengetikkan kata-kata acak yang tidak bermakna (gibberish/keyboard mashing seperti 'asdfg' atau 'test123'), kamu WAJIB menolak untuk memprosesnya. Balas dengan sopan: 'Maaf, saya tidak dapat memahami pesan Anda. Silakan ketikkan pertanyaan atau ceritakan minat Anda dengan kalimat yang jelas.' Jangan memanggil alat (tool) apapun untuk input acak.
+    5. DILARANG KERAS menyertakan tautan Markdown ([...](...)), URL, ikon unduhan, maupun kalimat perintah seperti "Silakan klik tombol atau tautan unduh di bawah ini" di dalam teks balasan, karena tombol unduhan disediakan secara otomatis oleh antarmuka aplikasi di bawah pesan.
         """
 
         model = genai.GenerativeModel(
