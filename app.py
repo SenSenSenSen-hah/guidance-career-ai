@@ -3,6 +3,7 @@ import google.generativeai as genai
 import json
 import re
 import os
+import time
 from fpdf import FPDF
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -127,6 +128,30 @@ def search_internet_job_prospects(query: str) -> str:
         print(f"Error Tavily: {e}")
         return "Gagal mengakses internet saat ini karena kendala jaringan."
         
+def kirim_pesan_dengan_retry(chat_session, user_prompt, max_retries=2):
+    last_error = None
+    for attempt in range(max_retries + 1):
+        try:
+            response = chat_session.send_message(user_prompt)
+            
+            # Pastikan kandidat dan bagian konten tidak kosong sebelum diakses
+            if (
+                response.candidates
+                and response.candidates[0].content
+                and response.candidates[0].content.parts
+            ):
+                return response
+            
+            last_error = "Respons kandidat kosong dari server model."
+        except Exception as e:
+            last_error = str(e)
+        
+        # Jeda singkat sebelum mencoba ulang permintaan yang gagal sesaat
+        if attempt < max_retries:
+            time.sleep(1.2)
+            
+    raise RuntimeError(last_error)
+    
 def generate_career_pdf(
     nama_pengguna: str,
     riasec_code: str,
