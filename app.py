@@ -322,7 +322,7 @@ def get_agent():
         
 # Interface & XAI
 
-st.markdown('<h1 class="main-header">Autonomous Career Agent (RAG + Web Tools)</h1>', unsafe_allow_html=True)
+st.markdown('<h1 class="main-header">Autonomous Career Agent</h1>', unsafe_allow_html=True)
 
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "model", "parts": ["Halo! Saya AI Konselor Karir. Boleh tahu siapa namamu dan apa aktivitas yang paling kamu nikmati akhir-akhir ini?"]}]
